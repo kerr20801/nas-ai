@@ -316,3 +316,19 @@ Dockerfile
 ## License
 
 MIT
+
+## Container hardening (optional override)
+
+Runs as non-root (uid 10001), `cap_drop: ALL`, `no-new-privileges`, read-only root FS
+(disk-backed `/tmp` volume), memory/pids/cpu limits. Detection logic is unchanged.
+
+```bash
+# one-off, when upgrading existing volumes: chown them to uid 10001
+DOCKER_BUILDKIT=0 docker compose -f docker-compose.yml -f docker-compose.hardened.yml build
+docker compose -f docker-compose.yml -f docker-compose.hardened.yml up -d
+scripts/verify.sh 8900   # fixed regression cases; compare output before/after (set API key inside)
+```
+
+Notes: tmpfs `/tmp` counts toward the memory cgroup and breaks large uploads, hence the volume.
+ClamAV keeps a minimal cap_add set. `curl` must stay in the image (es_sender/notifier use it).
+Untested: Telegram notification path, first real freshclam DB download under hardening.

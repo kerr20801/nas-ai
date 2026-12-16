@@ -1,0 +1,27 @@
+services:
+  nas-ai:
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1536m
+    pids_limit: 200
+    cpus: 2
+    read_only: true
+    volumes:
+      - nas-ai-tmp:/tmp          # 磁碟型暫存（不佔記憶體）；根目錄仍唯讀
+  clamav:
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:            # 入口程式以 root 啟動後降權到 clamav 所需的最小集合
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+    mem_limit: 1600m
+    pids_limit: 100
+volumes:
+  nas-ai-tmp:

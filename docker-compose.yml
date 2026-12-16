@@ -21,7 +21,7 @@ services:
       clamav:
         condition: service_healthy
     ports:
-      - "8900:8900"
+      - "127.0.0.1:8900:8900"
     volumes:
       - ./config.yaml:/config/config.yaml:ro
       - ./hash_blocklist.txt:/config/hash_blocklist.txt:ro   # Stage 0 blocklist (cp from .example)
